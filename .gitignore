@@ -10,6 +10,15 @@
 !.yarn/releases
 !.yarn/versions
 
+
+.venv/
+venv/
+__pycache__/
+*.pyc
+.env
+.env.local
+.env.development.local
+
 # testing
 /coverage
 
@@ -43,3 +52,13 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+.venv
+
+.venv
+
+.venv
+
+.venv
+
+.venv

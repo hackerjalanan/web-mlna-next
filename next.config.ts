@@ -4,6 +4,7 @@ const nextConfig: NextConfig = {
   reactCompiler: true,
 
   serverExternalPackages: ["pdf-parse", "pdfjs-dist"],
+
   images: {
     remotePatterns: [
       {
@@ -14,8 +15,22 @@ const nextConfig: NextConfig = {
         protocol: "https",
         hostname: "drive.google.com",
       },
-      
     ],
+  },
+
+  experimental: {
+    proxyTimeout: 300000,
+  },
+
+  async rewrites() {
+    if (process.env.NODE_ENV !== "development") return [];
+
+    return [
+      {
+        source: "/api/media",
+        destination: "http://127.0.0.1:8000/api/media",
+      },
+    ];
   },
 };
 

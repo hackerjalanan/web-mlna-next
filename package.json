@@ -3,10 +3,10 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "dev": "next dev --hostname 127.0.0.1",
+    "dev": "next dev",
+    "dev:all": "trap 'kill 0' EXIT; .venv/bin/python dev_api.py & npm run dev",
     "build": "next build",
-    "start": "next start",
-    "lint": "eslint"
+    "start": "next start"
   },
   "dependencies": {
     "@ai-sdk/groq": "^3.0.63",

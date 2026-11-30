@@ -22,6 +22,7 @@ type MediaInfo = {
 
 export default function DownloadMediaPage() {
   const [url, setUrl] = useState("");
+  const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
   const [media, setMedia] = useState<MediaInfo | null>(null);
   const [error, setError] = useState("");
@@ -40,19 +41,21 @@ export default function DownloadMediaPage() {
       setError("");
       setMedia(null);
 
-      const response = await fetch("/api/v1/media/info", {
+      const response = await fetch("/api/media", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
+          "x-app-password": password,
         },
         body: JSON.stringify({ url }),
       });
 
-      const result: MediaInfo = await response.json();
+      // Error dari Vercel (timeout dll.) bukan JSON
+      const result: MediaInfo | null = await response.json().catch(() => null);
 
-      if (!response.ok || !result.success) {
+      if (!response.ok || !result?.success) {
         throw new Error(
-          result.message || "Gagal membaca link media."
+          result?.message || `Gagal membaca link media (HTTP ${response.status}).`
         );
       }
 
@@ -84,11 +87,13 @@ export default function DownloadMediaPage() {
       setDownloading(true);
       setError("");
 
-      const response = await fetch(`/api/v1/media/download?${params}`);
+      const response = await fetch(`/api/media?${params}`, {
+        headers: { "x-app-password": password },
+      });
 
       if (!response.ok) {
         const result = await response.json().catch(() => null);
-        throw new Error(result?.message || "Download gagal.");
+        throw new Error(result?.message || `Download gagal (HTTP ${response.status}).`);
       }
 
       const blob = await response.blob();
@@ -145,6 +150,15 @@ export default function DownloadMediaPage() {
 
         {/* INPUT URL */}
         <section className="rounded-2xl border border-white/10 bg-[#111a2b] p-5">
+
+          <input
+            type="password"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            placeholder="Kata sandi aplikasi"
+            aria-label="Kata sandi aplikasi"
+            className="mb-4 h-12 w-full rounded-xl border border-white/10 bg-[#080d18] px-4 text-sm outline-none focus:border-blue-500"
+          />
 
           <label className="mb-3 block text-sm font-medium text-slate-300">
             Masukkan Link Media
@@ -267,11 +281,10 @@ export default function DownloadMediaPage() {
                 <button
                   onClick={() => selectFormat("mp4")}
                   disabled={!media.formats?.some((f) => f.format === "mp4")}
-                  className={`rounded-xl border p-4 text-left transition ${
-                    selectedFormat === "mp4"
+                  className={`rounded-xl border p-4 text-left transition ${selectedFormat === "mp4"
                       ? "border-blue-500 bg-blue-500/10"
                       : "border-white/10 bg-[#080d18]"
-                  } disabled:cursor-not-allowed disabled:opacity-30`}
+                    } disabled:cursor-not-allowed disabled:opacity-30`}
                 >
                   <span className="block font-bold">MP4</span>
                   <span className="mt-1 block text-xs text-slate-400">
@@ -282,11 +295,10 @@ export default function DownloadMediaPage() {
                 <button
                   onClick={() => selectFormat("mp3")}
                   disabled={!media.formats?.some((f) => f.format === "mp3")}
-                  className={`rounded-xl border p-4 text-left transition ${
-                    selectedFormat === "mp3"
+                  className={`rounded-xl border p-4 text-left transition ${selectedFormat === "mp3"
                       ? "border-blue-500 bg-blue-500/10"
                       : "border-white/10 bg-[#080d18]"
-                  } disabled:cursor-not-allowed disabled:opacity-30`}
+                    } disabled:cursor-not-allowed disabled:opacity-30`}
                 >
                   <span className="block font-bold">MP3</span>
                   <span className="mt-1 block text-xs text-slate-400">
