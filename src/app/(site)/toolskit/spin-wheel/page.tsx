@@ -20,7 +20,7 @@ const COLORS = [
   "#14b8a6",
 ];
 
-const INITIAL_TEXT = nama0
+const INITIAL_TEXT = "nama0\nnama1\nnama2\nnama3\nnama4\nnama5\nnama6\nnama7\nnama8\nnama9";
 const MAX_OPTIONS = 50;
 
 // Putaran: durasi & easing dibuat lembut supaya tidak "patah" di layar besar
@@ -91,20 +91,18 @@ const parseMarkdown = (md: string) => {
 
 export default function SpinWheel() {
   // Satu textarea: satu baris (Enter) = satu nama. Nama yang sama boleh berulang.
-  const [text, setText] = useState(INITIAL_TEXT);
+  const [text, setText] = useState<string>(INITIAL_TEXT);
   const [tab, setTab] = useState<Tab>("input");
-  const [rotation, setRotation] = useState(0);
-  const [spinning, setSpinning] = useState(false);
+  const [rotation, setRotation] = useState<number>(0);
+  const [spinning, setSpinning] = useState<boolean>(false);
   const [winner, setWinner] = useState<string | null>(null);
-  // Nomor baris asli pemenang di textarea (dipakai tombol "Hapus")
   const [winnerLine, setWinnerLine] = useState<number | null>(null);
   const [pendingWinner, setPendingWinner] = useState<string | null>(null);
   const [pendingIndex, setPendingIndex] = useState<number | null>(null);
-  const [round, setRound] = useState(0);
-  // Record juga satu textarea: satu nama pemenang per baris
-  const [record, setRecord] = useState("");
-  const [isFullscreen, setIsFullscreen] = useState(false);
-  const [sortAsc, setSortAsc] = useState(true);
+  const [round, setRound] = useState<number>(0);
+  const [record, setRecord] = useState<string>("");
+  const [isFullscreen, setIsFullscreen] = useState<boolean>(false);
+  const [sortAsc, setSortAsc] = useState<boolean>(true);
   const [notice, setNotice] = useState<string | null>(null);
 
   const wheelAreaRef = useRef<HTMLElement>(null);
@@ -114,11 +112,16 @@ export default function SpinWheel() {
 
   // Setiap entri menyimpan nomor baris aslinya di textarea,
   // supaya nama kembar (mis. "ama", "ama") hanya terhapus satu.
-  const entries = useMemo(
+  const entries = useMemo<
+    Array<{ name: string; lineIndex: number }>
+  >(  
     () =>
       text
         .split("\n")
-        .map((line, lineIndex) => ({ name: line.trim(), lineIndex }))
+        .map((line, lineIndex) => ({
+          name: line.trim(),
+          lineIndex,
+        }))
         .filter((entry) => entry.name)
         .slice(0, MAX_OPTIONS),
     [text]
