@@ -1,9 +1,21 @@
+
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   reactCompiler: true,
 
-  serverExternalPackages: ["pdf-parse", "pdfjs-dist"],
+  serverExternalPackages: [
+    "pdf-parse",
+    "pdfjs-dist",
+  ],
+
+  outputFileTracingExcludes: {
+    "/*": [
+      "**/.venv/**",
+      "**/api_python/.venv/**",
+      "**/__pycache__/**",
+    ],
+  },
 
   images: {
     remotePatterns: [
@@ -23,7 +35,9 @@ const nextConfig: NextConfig = {
   },
 
   async rewrites() {
-    if (process.env.NODE_ENV !== "development") return [];
+    if (process.env.NODE_ENV !== "development") {
+      return [];
+    }
 
     return [
       {
