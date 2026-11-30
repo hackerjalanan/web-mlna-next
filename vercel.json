@@ -1,8 +1,10 @@
+
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "functions": {
     "api/media.py": {
-      "maxDuration": 60
+      "maxDuration": 300,
+      "excludeFiles": "{.venv/**,api_python/.venv/**,**/__pycache__/**,**/*.pyc,tests/**}"
     }
   }
 }
